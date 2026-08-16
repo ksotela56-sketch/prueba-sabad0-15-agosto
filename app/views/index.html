@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titulo %}Transacciones - Finanzas Personales{% endblock %}
+
+{% block contenido %}
+  <section class="balance-card {{ 'balance-positivo' if balance >= 0 else 'balance-negativo' }}">
+    <span class="balance-label">Balance total</span>
+    <span class="balance-valor">${{ "%.2f"|format(balance) }}</span>
+  </section>
+
+  <div class="acciones-barra">
+    <a class="btn btn-primario" href="{{ url_for('transacciones.nueva') }}">+ Nueva transacción</a>
+
+    <form class="filtro-form" method="get" action="{{ url_for('transacciones.listar') }}">
+      <label for="tipo">Filtrar por tipo:</label>
+      <select name="tipo" id="tipo" onchange="this.form.submit()">
+        <option value="" {{ "selected" if filtro_tipo == "" }}>Todos</option>
+        <option value="ingreso" {{ "selected" if filtro_tipo == "ingreso" }}>Ingresos</option>
+        <option value="gasto" {{ "selected" if filtro_tipo == "gasto" }}>Gastos</option>
+      </select>
+    </form>
+  </div>
+
+  {% if transacciones %}
+    <table class="tabla-transacciones">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Tipo</th>
+          <th>Categoría</th>
+          <th>Descripción</th>
+          <th>Monto</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transacciones %}
+          <tr>
+            <td>{{ t.fecha }}</td>
+            <td><span class="etiqueta etiqueta-{{ t.tipo }}">{{ t.tipo }}</span></td>
+            <td>{{ t.categoria }}</td>
+            <td>{{ t.descripcion }}</td>
+            <td class="monto monto-{{ t.tipo }}">
+              {{ "+" if t.tipo == "ingreso" else "-" }}${{ "%.2f"|format(t.monto) }}
+            </td>
+            <td class="acciones">
+              <a class="btn btn-secundario" href="{{ url_for('transacciones.editar', id_transaccion=t.id) }}">Editar</a>
+              <form method="post" action="{{ url_for('transacciones.eliminar', id_transaccion=t.id) }}" onsubmit="return confirm('¿Eliminar esta transacción?');">
+                <button type="submit" class="btn btn-peligro">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio">No hay transacciones registradas todavía.</p>
+  {% endif %}
+{% endblock %}
