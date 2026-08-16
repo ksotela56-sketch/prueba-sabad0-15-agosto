@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} - Finanzas Personales{% endblock %}
+
+{% block contenido %}
+  <h2>{{ titulo }}</h2>
+
+  <form
+    class="formulario"
+    method="post"
+    action="{{ url_for('transacciones.editar', id_transaccion=transaccion.id) if transaccion else url_for('transacciones.nueva') }}"
+  >
+    <div class="campo">
+      <label for="tipo">Tipo</label>
+      <select name="tipo" id="tipo" required>
+        <option value="ingreso" {{ "selected" if transaccion and transaccion.tipo == "ingreso" }}>Ingreso</option>
+        <option value="gasto" {{ "selected" if transaccion and transaccion.tipo == "gasto" }}>Gasto</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="monto">Monto</label>
+      <input type="number" step="0.01" min="0" name="monto" id="monto"
+             value="{{ transaccion.monto if transaccion else '' }}" required>
+    </div>
+
+    <div class="campo">
+      <label for="categoria">Categoría</label>
+      <input type="text" name="categoria" id="categoria"
+             value="{{ transaccion.categoria if transaccion else '' }}" required>
+    </div>
+
+    <div class="campo">
+      <label for="descripcion">Descripción</label>
+      <input type="text" name="descripcion" id="descripcion"
+             value="{{ transaccion.descripcion if transaccion else '' }}">
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+      <input type="date" name="fecha" id="fecha"
+             value="{{ transaccion.fecha if transaccion else '' }}" required>
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn btn-primario">Guardar</button>
+      <a class="btn btn-secundario" href="{{ url_for('transacciones.listar') }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}
